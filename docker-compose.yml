@@ -1,0 +1,59 @@
+# Kullanım: cp .env.example .env  (değerleri doldurun)  →  docker compose up -d --build
+# İlk yönetici: docker compose exec app python -m app.cli create-admin
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://kege:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}@db:5432/kege
+      APP_ENV: production
+      COOKIE_SECURE: "true"
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      - appdata:/data          # backtest önbelleği, lider kilidi
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kege
+      POSTGRES_USER: kege
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD gerekli}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kege -d kege"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN gerekli (ör. kege.ornek.com)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  appdata:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,120 @@
+# Yerel Kurulum
+
+## Gereksinimler
+
+- Python 3.12
+- Node.js 22 (npm ile)
+- (İsteğe bağlı) [uv](https://docs.astral.sh/uv/) — Python paketlerini hızlı kurar; yoksa `pip` kullanılabilir
+- Binance Futures herkese açık uç noktalarına erişimin **yasal ve teknik olarak mümkün** olduğu bir ağ.
+  Bulunduğunuz konum Binance tarafından kısıtlanıyorsa (HTTP 451) uygulama canlı veri alamaz;
+  kısıtlama aşılmaya çalışılmaz. Bkz. [SORUN_GIDERME.md](SORUN_GIDERME.md).
+
+## 1. Arka uç (backend)
+
+```bash
+cd backend
+uv venv .venv --python 3.12
+uv pip install -r requirements-dev.txt
+```
+
+`uv` yoksa:
+
+```bash
+cd backend && python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+```
+
+### Ortam değişkenleri (isteğe bağlı)
+
+Yerelde hiçbir değişken zorunlu değildir: veritabanı `backend/data/kege.db` (SQLite) olarak oluşturulur.
+Telegram veya Web Push kullanacaksanız `backend/.env` dosyası oluşturun (bu dosya git'e eklenmez):
+
+```ini
+APP_ENV=development
+APP_BASE_URL=http://localhost:8000
+COOKIE_SECURE=false
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:siz@ornek.com
+```
+
+Tüm değişkenlerin açıklaması: kök dizindeki `.env.example`.
+
+### Yönetici hesabı
+
+Uygulama tek kullanıcılıdır. Parola koda yazılmaz; ilk hesabı siz oluşturursunuz
+(en az 12 karakter, büyük/küçük harf ve rakam):
+
+```bash
+cd backend && .venv/bin/python -m app.cli create-admin
+```
+
+Parolayı değiştirmek: `.venv/bin/python -m app.cli reset-password` (tüm oturumlar kapatılır).
+
+## 2. Ön yüz (frontend)
+
+```bash
+cd frontend && npm ci && npm run build
+```
+
+Derlenen dosyalar `frontend/dist` klasörüne yazılır ve arka uç tarafından sunulur.
+
+## 3. Çalıştırma
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Tarayıcıda **http://localhost:8000** adresini açın ve oluşturduğunuz hesapla giriş yapın.
+Veritabanı şeması açılışta otomatik güncellenir (Alembic).
+
+İlk açılışta mod `LIVE_MARKET_DATA`'dır. Binance'e erişilemiyorsa Sistem Durumu sayfasında
+açık bir hata görürsünüz; sahte fiyat **gösterilmez**. Arayüzü sentetik veriyle denemek için:
+
+```bash
+cd backend && DEFAULT_MODE=DEMO .venv/bin/uvicorn app.main:app --port 8000
+```
+
+(veya Ayarlar → Çalışma modu → DEMO). DEMO modunda her sayfada "SENTETİK VERİ" uyarısı görünür.
+
+### Geliştirme modu (canlı yeniden yükleme)
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+```bash
+cd frontend && npm run dev
+```
+
+Vite geliştirme sunucusu http://localhost:5173 adresindedir ve `/api` isteklerini 8000 portuna yönlendirir.
+
+## 4. Testler
+
+### Arka uç birim/bütünleşme testleri
+
+```bash
+cd backend && .venv/bin/python -m pytest -q
+```
+
+Testler gerçek Binance arşiv verisi (`tests/fixtures`, data.binance.vision) kullanır; ağ erişimi gerekmez.
+Testler **gerçek Telegram mesajı göndermez** (Telegram değişkenleri test sırasında boşaltılır).
+
+### Uçtan uca arayüz testleri (Playwright)
+
+```bash
+cd frontend && npm run build && npx playwright test --trace off
+```
+
+`scripts/e2e-server.sh` geçici bir veritabanıyla, DEMO modunda yalıtılmış bir sunucu başlatır
+(port 8765). Testler masaüstü (1440×900), iPad yatay/dikey ve iPhone 13 görünümlerinde çalışır.
+Playwright tarayıcısı kurulu değilse bir kez `npx playwright install chromium` çalıştırın.
+
+## 5. Yedekleme
+
+```bash
+scripts/backup.sh
+```
+
+Yerelde SQLite veritabanının tutarlı bir kopyasını, Docker kurulumunda PostgreSQL dökümünü `backups/` klasörüne yazar.

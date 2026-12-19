@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+httpx
+websockets
+pydantic
+pydantic-settings
+numpy
+pandas
+sqlalchemy[asyncio]
+alembic
+aiosqlite
+asyncpg
+argon2-cffi
+pywebpush
+py-vapid
+python-dateutil
