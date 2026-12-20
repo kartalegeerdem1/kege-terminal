@@ -17,6 +17,6 @@
 - Gerçek Telegram / Web Push gönderimi: kullanıcının kimlik bilgileri gerekir.
 
 ## Kalan işler
-- Son eklenen "Bildirim geçmişi" kartından (System.tsx) sonra Playwright testleri yeniden çalıştırılmalı.
+- GitHub deposuna gönderilmeli (henüz uzak depo yok).
 - Sonuç raporu (spec §26) kullanıcıya verilmeli.
 - Defter entegrasyonu: ertelendi (Defter CLAUDE.md gereği önce plan + onay).
