@@ -47,6 +47,7 @@ Tarayıcıda: <http://localhost:8000>
 
 ## Belgeler
 
+- [ACIKLAMA.md](ACIKLAMA.md) — kısa açıklama ve Defter ile birleştirme planı
 - [KURULUM.md](KURULUM.md) — yerel kurulum, testler
 - [SUNUCU_KURULUM.md](SUNUCU_KURULUM.md) — VPS'te 7/24 çalıştırma (Docker Compose + Caddy HTTPS), iPhone/iPad
 - [TELEGRAM_KURULUM.md](TELEGRAM_KURULUM.md) — Telegram botu
