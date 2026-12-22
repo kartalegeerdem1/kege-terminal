@@ -125,7 +125,8 @@
       if (r.status >= 500) { await sleep(Math.random() * 1000 * 2 ** a); continue; }
       throw new Error("Binance yanıtı: HTTP " + r.status);
     }
-    throw new Error("Binance'e ulaşılamadı (ağ hatası)");
+    throw new Error(TESTNET ? "Binance test ağına ulaşılamadı. İnternet bağlantınızı kontrol edin."
+      : "Binance'e ulaşılamadı. İnternet bağlantısı yok ya da Binance bu ağdan/konumdan erişimi kısıtlıyor olabilir (kısıtlama aşılmaya çalışılmaz; sahte fiyat gösterilmez).");
   }
   const now = () => Date.now() + S.timeOffset;
 
@@ -447,7 +448,7 @@
   function bootView() {
     return `<section class="boot"><h1>KEGE Mobil</h1>
       <p>Kripto vadeli piyasasını bu cihazda canlı tarayan teknik analiz aracı. Veri doğrudan Binance'in herkese açık uç noktalarından gelir; gerçek emir gönderilmez, API anahtarı istenmez.</p>
-      ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p><button id="retry">Tekrar dene</button>` : `<p class="progress" role="status"><span class="spin"></span>${esc(S.progress)}</p>
+      ${S.error ? `<p class="err" role="alert">${esc(S.error)}</p><button id="retry">Tekrar dene</button>${TESTNET ? "" : ` <a href="?ag=test">Test ağıyla dene</a>`}` : `<p class="progress" role="status"><span class="spin"></span>${esc(S.progress)}</p>
       <p class="muted small">İlk açılışta analiz motoru (~25 MB) indirilir; sonraki açılışlar önbellekten daha hızlıdır.</p>`}</section>`;
   }
 
