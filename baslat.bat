@@ -19,5 +19,6 @@ if errorlevel 1 (
 )
 echo.
 echo Hazir: http://localhost:8000
+findstr /r /c:"^TELEGRAM_BOT_TOKEN=..*" .env >nul 2>nul || echo Telegram bildirimleri icin: telegram-kur.bat dosyasini calistirin.
 start http://localhost:8000
 pause

@@ -3,6 +3,20 @@
 KEGE TERMINAL, Telegram'a yalnızca **mesaj gönderir**; bot üzerinden komut almaz veya işlem yapmaz.
 Bot belirteci (token) yalnızca sunucuda, ortam değişkeninde tutulur; tarayıcıya hiçbir zaman gönderilmez.
 
+## En kolay yol: kurulum sihirbazı
+
+Önce `baslat.bat` (Windows) veya `./baslat.sh` ile uygulamayı bir kez kurun. Sonra:
+
+1. Telegram'da **@BotFather**'a `/newbot` yazın, bota bir ad ve `bot` ile biten bir kullanıcı adı verin.
+2. Proje klasöründe **`telegram-kur.bat`** (Windows) veya `./telegram-kur.sh` dosyasını çalıştırın.
+3. BotFather'ın verdiği anahtarı yapıştırın (ekranda görünmez), Enter'a basın.
+4. Sihirbazın gösterdiği bağlantıdan bota **BAŞLAT** deyin, sihirbaza dönüp Enter'a basın.
+
+Sihirbaz chat ID'yi kendisi bulur, Telegram'a bir test mesajı gönderir, ayarları `.env` dosyasına yazar ve uygulamayı
+yeniden başlatır. Anahtar ekrana veya loglara yazılmaz; yalnızca bu bilgisayardaki `.env` dosyasında durur (depoya girmez).
+
+Aşağıdaki adımlar aynı işi elle yapmak içindir.
+
 ## 1. Bot oluşturma (BotFather)
 
 1. Telegram'da **@BotFather** hesabını açın (mavi onay işaretli resmî hesap).

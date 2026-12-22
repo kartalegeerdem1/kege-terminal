@@ -18,4 +18,5 @@ if ! $DC exec -T app python -m app.cli has-admin >/dev/null 2>&1; then
 fi
 echo
 echo "Hazır: http://localhost:8000"
+grep -qE "^TELEGRAM_BOT_TOKEN=.+" .env 2>/dev/null || echo "Telegram bildirimleri için: ./telegram-kur.sh"
 echo "Durdurmak için: docker compose -f docker-compose.local.yml down"

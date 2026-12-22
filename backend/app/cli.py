@@ -6,6 +6,7 @@
   python -m app.cli test-telegram       # Telegram test mesajı
   python -m app.cli migrate             # veritabanı şemasını güncelle
   python -m app.cli has-admin           # yönetici var mı (çıkış kodu 0/1)
+  python -m app.cli telegram-setup --env /host/.env   # Telegram sihirbazı (telegram-kur.bat / .sh çağırır)
 """
 from __future__ import annotations
 
@@ -115,6 +116,8 @@ def main() -> None:
     sub.add_parser("test-telegram")
     sub.add_parser("migrate")
     sub.add_parser("has-admin")
+    ts = sub.add_parser("telegram-setup")
+    ts.add_argument("--env", default=".env")
     args = p.parse_args()
     if args.cmd == "create-admin":
         asyncio.run(create_admin(args.username))
@@ -124,6 +127,9 @@ def main() -> None:
         gen_vapid()
     elif args.cmd == "test-telegram":
         asyncio.run(test_telegram())
+    elif args.cmd == "telegram-setup":
+        from app.notify.telegram_setup import main as tg_main
+        tg_main(args.env)
     elif args.cmd == "has-admin":
         asyncio.run(has_admin())
     elif args.cmd == "migrate":

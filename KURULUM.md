@@ -20,8 +20,21 @@ CORS_ORIGINS=http://localhost:8000,http://192.168.1.20:8000
 APP_BASE_URL=http://192.168.1.20:8000
 ```
 
-Telegram bildirimleri için aynı `.env` dosyasına `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekleyin (TELEGRAM_KURULUM.md).
-Bu kurulum HTTPS kullanmadığı için iPhone Web Push çalışmaz; 7/24 çalışma ve iPhone bildirimi için SUNUCU_KURULUM.md.
+**Telegram bildirimleri:** `telegram-kur.bat` (Windows) veya `./telegram-kur.sh` dosyasını çalıştırın. Sihirbaz bot anahtarını
+sorar, chat ID'yi kendisi bulur, `.env` dosyasına yazar ve test mesajı gönderir (ayrıntı: TELEGRAM_KURULUM.md).
+Bu kurulum HTTPS kullanmadığı için tarayıcı Web Push çalışmaz; bildirimler Telegram ile gelir.
+
+### Windows bilgisayarda 7/24 çalıştırma
+
+Uygulama, bilgisayar açık ve Docker Desktop çalışırken sürekli tarar; iPad veya telefon kapalıyken de Telegram'a sinyal gönderir.
+
+1. **Uykuyu kapatın:** Ayarlar → Sistem → Güç (ve pil) → Ekran ve uyku → "Takılıyken, cihazı şu süreden sonra uyku moduna al": **Hiçbir zaman**.
+   Ekranın kapanması sorun değildir; yalnızca bilgisayar uyumamalıdır.
+2. **Docker Desktop açılışta başlasın:** Docker Desktop → Settings → General → **Start Docker Desktop when you sign in to your computer**.
+3. Uygulama `restart: unless-stopped` ile kurulur: bilgisayar yeniden başlayıp Docker açıldığında KEGE kendiliğinden çalışır.
+   Windows güncellemesinden sonra bilgisayar oturum açılmadan beklerse Docker başlamaz; oturum açmanız yeterlidir.
+4. Kontrol: Telegram'a test mesajı için `docker compose -f docker-compose.local.yml exec app python -m app.cli test-telegram`
+   veya arayüzde Ayarlar → Bildirimler → Telegram testi.
 
 Durdurmak: `docker compose -f docker-compose.local.yml down` · Veriler `kege_local` Docker hacminde kalır.
 
