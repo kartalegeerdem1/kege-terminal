@@ -169,3 +169,28 @@ def test_universe_filters_and_always_includes():
     assert chosen[:4] == ["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOTUSDT"] and "AAAUSDT" in chosen
     for bad in ("USDCUSDT", "TSLAUSDT", "XAUUSDT", "OLDUSDT", "NEWUSDT", "BTCUSDT_250328", "BBBUSDT"):
         assert bad not in chosen and bad in excl
+
+
+async def test_discovery_cap_holds_under_concurrency(monkeypatch):
+    """Canlı testnet koşusunda bulunan hata: eşzamanlı keşif doğrulamaları 10 sembol sınırını aşıyordu."""
+    import asyncio
+    from app.config import get_settings
+    from app.services import scanner as sc_mod
+    sc = sc_mod.Scanner(get_settings())
+    sc.settings = {"max_spread_bps": 8}
+
+    async def depth(sym, limit):
+        await asyncio.sleep(0.01)
+        return {"bids": [["100", "1"]], "asks": [["100.01", "1"]]}
+
+    async def warm(sym):
+        await asyncio.sleep(0.01)
+
+    monkeypatch.setattr(sc.rest, "depth", depth)
+    monkeypatch.setattr(sc, "_warm", warm)
+    monkeypatch.setattr(sc, "_apply_streams", lambda: None)
+    for i in range(25):
+        sc.discovery[f"S{i}USDT"] = {"validated": False}
+    await asyncio.gather(*(sc._validate_discovery(f"S{i}USDT") for i in range(25)))
+    assert sum(1 for d in sc.discovery.values() if d.get("validated")) == sc_mod.MAX_DISCOVERY
+    assert len(sc.symbols) == sc_mod.MAX_DISCOVERY

@@ -33,7 +33,12 @@ export function StatusPill() {
 }
 
 export function DemoBanner() {
-  const { mode } = useLive();
+  const { mode, signalMode } = useLive();
+  if (signalMode === "TESTNET" && mode !== "DEMO") return (
+    <div role="status" className="border-b border-warn/40 bg-warn-soft px-4 py-1.5 text-center text-xs font-semibold text-warn">
+      BINANCE TEST AĞI — Fiyatlar gerçek piyasa fiyatı değildir; yalnızca bağlantı doğrulaması içindir.
+    </div>
+  );
   if (mode !== "DEMO") return null;
   return (
     <div role="status" className="border-b border-warn/40 bg-warn-soft px-4 py-1.5 text-center text-xs font-semibold text-warn">

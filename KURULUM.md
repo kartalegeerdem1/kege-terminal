@@ -1,5 +1,32 @@
 # Yerel Kurulum
 
+## En kolay yol: kendi bilgisayarınızda tek komut (önerilen)
+
+Alan adı, sunucu veya ücretli hizmet gerekmez. Bilgisayarınız açık olduğu sürece çalışır.
+
+1. [Docker Desktop](https://www.docker.com/products/docker-desktop) kurun ve açın.
+2. Proje klasöründe:
+   - **Windows:** `baslat.bat` dosyasına çift tıklayın.
+   - **macOS / Linux:** terminalde `./baslat.sh`
+3. İlk çalıştırmada yönetici kullanıcı adı ve parolası sorulur (parola en az 12 karakter, büyük/küçük harf ve rakam).
+4. Tarayıcıda **http://localhost:8000** açılır.
+
+Telefondan erişim: telefon ve bilgisayar aynı Wi-Fi'deyken `http://<bilgisayarın-IP-adresi>:8000`
+(IP'yi Windows'ta `ipconfig`, macOS'ta Sistem Ayarları → Ağ altında görürsünüz). Bu durumda proje klasöründe bir `.env`
+dosyası oluşturup şunu ekleyin, sonra betiği yeniden çalıştırın:
+
+```ini
+CORS_ORIGINS=http://localhost:8000,http://192.168.1.20:8000
+APP_BASE_URL=http://192.168.1.20:8000
+```
+
+Telegram bildirimleri için aynı `.env` dosyasına `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekleyin (TELEGRAM_KURULUM.md).
+Bu kurulum HTTPS kullanmadığı için iPhone Web Push çalışmaz; 7/24 çalışma ve iPhone bildirimi için SUNUCU_KURULUM.md.
+
+Durdurmak: `docker compose -f docker-compose.local.yml down` · Veriler `kege_local` Docker hacminde kalır.
+
+## Geliştirici kurulumu (Docker olmadan)
+
 ## Gereksinimler
 
 - Python 3.12

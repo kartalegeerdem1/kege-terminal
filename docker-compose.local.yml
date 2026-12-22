@@ -1,0 +1,29 @@
+# Kendi bilgisayarınızda kişisel kullanım (alan adı ve sunucu gerekmez).
+# Başlatma: ./baslat.sh (macOS/Linux) veya baslat.bat (Windows) — ya da: docker compose -f docker-compose.local.yml up -d --build
+# Arayüz: http://localhost:8000  ·  Aynı Wi-Fi'deki telefondan: http://<bilgisayarın-IP-adresi>:8000
+# Not: HTTPS olmadığı için iPhone Web Push bu kurulumda çalışmaz; Telegram bildirimleri çalışır.
+services:
+  app:
+    build: .
+    image: kege-terminal:local
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: sqlite+aiosqlite:////data/kege.db
+      COOKIE_SECURE: "false"
+      TRUST_PROXY_HEADERS: "false"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+    volumes:
+      - kege_local:/data
+    ports:
+      - "8000:8000"
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+volumes:
+  kege_local:

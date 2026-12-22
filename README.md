@@ -23,27 +23,12 @@ Birincil ufuk **10 dakikadır**.
 | Sanal portföy | 10.000 sanal USDT, otomatik sanal pozisyonlar, 1x/2x simülasyon |
 | Arayüz | React + TradingView Lightweight Charts, Türkçe, masaüstü/iPad/iPhone, PWA |
 
-## Hızlı başlangıç (yerel)
+## Hızlı başlangıç
 
-Ayrıntılar: [KURULUM.md](KURULUM.md)
-
-```bash
-cd backend && uv venv .venv && uv pip install -r requirements-dev.txt
-```
-
-```bash
-cd frontend && npm ci && npm run build
-```
-
-```bash
-cd backend && .venv/bin/python -m app.cli create-admin
-```
-
-```bash
-cd backend && .venv/bin/uvicorn app.main:app --port 8000
-```
-
-Tarayıcıda: <http://localhost:8000>
+Docker Desktop kurulu bir bilgisayarda: **Windows** `baslat.bat`, **macOS/Linux** `./baslat.sh`.
+İlk çalıştırmada yönetici hesabı oluşturulur; arayüz **http://localhost:8000** adresinde açılır.
+7/24 çalıştırma ve iPhone bildirimleri için kendi sunucunuz: [SUNUCU_KURULUM.md](SUNUCU_KURULUM.md).
+Docker'sız geliştirici kurulumu: [KURULUM.md](KURULUM.md).
 
 ## Belgeler
 

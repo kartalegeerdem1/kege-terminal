@@ -33,7 +33,8 @@ from app.signals.base import REASONS_TR
 from app.signals.strategies import all_strategies
 
 router = APIRouter(prefix="/api")
-SYMBOL_RE = r"^[A-Z0-9]{2,20}$"
+# Binance'te Çince karakterli semboller de vardır (ör. 币安人生USDT)
+SYMBOL_RE = r"^[A-Z0-9\u3400-\u4dbf\u4e00-\u9fff]{2,24}$"
 
 
 def sc():
@@ -609,7 +610,7 @@ async def ws_endpoint(ws: WebSocket):
     try:
         s = scanner_mod.scanner
         if s:
-            await ws.send_json({"type": "hello", "mode": s.mode, "status": s.status})
+            await ws.send_json({"type": "hello", "mode": s.mode, "signal_mode": s.signal_mode, "status": s.status})
         while True:
             try:
                 msg = await asyncio.wait_for(q.get(), timeout=25)

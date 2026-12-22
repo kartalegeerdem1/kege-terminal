@@ -63,6 +63,24 @@ def test_orderbook_snapshot_sync_and_sequence():
     assert not b.synced and b.needs_snapshot and b.resyncs == 1
 
 
+def test_orderbook_snapshot_newer_than_buffer():
+    """Canlı testnet koşusunda bulunan hata: snapshot tampondaki tüm olaylardan yeniyse, sonraki ilk olayın
+    pu değeri snapshot kimliğine eşit değildir; Binance kuralı ilk olay için U <= lastUpdateId <= u'dur."""
+    b = LocalOrderBook("X")
+    b.on_diff({"E": 1, "U": 90, "u": 95, "pu": 89, "b": [], "a": []})
+    assert b.apply_snapshot({"lastUpdateId": 100, "bids": [["99", "3"]], "asks": [["100", "2"]]})
+    assert b.on_diff({"E": 2, "U": 96, "u": 99, "pu": 95, "b": [["98", "1"]], "a": []}) is True  # eski: atılır
+    assert 98.0 not in b.bids
+    assert b.on_diff({"E": 3, "U": 99, "u": 104, "pu": 99, "b": [["99", "5"]], "a": []}) is True  # ilk geçerli olay
+    assert b.synced and b.last_update_id == 104 and b.bids[99.0] == 5 and b.resyncs == 0
+    assert b.on_diff({"E": 4, "U": 105, "u": 106, "pu": 104, "b": [], "a": []}) is True
+    # snapshot'tan sonra boşluk: ilk olay snapshot'ı kapsamıyorsa yeniden senkron
+    c = LocalOrderBook("Y")
+    c.apply_snapshot({"lastUpdateId": 100, "bids": [["99", "3"]], "asks": [["100", "2"]]})
+    assert c.on_diff({"E": 5, "U": 102, "u": 110, "pu": 101, "b": [], "a": []}) is False
+    assert c.needs_snapshot and c.resyncs == 1
+
+
 def test_orderbook_metrics_bands_and_unavailable():
     b = LocalOrderBook("X")
     b.apply_snapshot({"lastUpdateId": 1, "bids": [["99.95", "10"], ["99.8", "10"]], "asks": [["100.05", "10"], ["100.2", "10"]]})

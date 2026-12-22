@@ -49,7 +49,8 @@ def signal_message(sig: dict, checked_at: datetime, base_url: str, tz: str = "Eu
     rv = (sig.get("levels") or {}).get("rel_volume")
     expires = sig.get("expires_at")
     main_risk = _main_risk(sig)
-    link = f"{base_url.rstrip('/')}/grafik/{sig['symbol']}?sinyal={sig.get('id', '')}"
+    from urllib.parse import quote
+    link = f"{base_url.rstrip('/')}/grafik/{quote(sig['symbol'])}?sinyal={sig.get('id', '')}"
     title = f"KEGE TERMINAL • {sig['symbol']} {sig['direction']} • {sig.get('score', 0):.0f}/100"
     b = (lambda s: f"<b>{s}</b>") if html_mode else (lambda s: s)
     lines = [

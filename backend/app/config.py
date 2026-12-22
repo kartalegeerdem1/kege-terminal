@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     vapid_subject: str = "mailto:admin@localhost"
 
     @property
+    def is_testnet(self) -> bool:
+        """Binance test ağı: fiyatlar gerçek piyasa fiyatı DEĞİLDİR; yalnızca bağlantı doğrulaması için."""
+        return any("binancefuture.com" in u for u in (self.binance_rest_url, self.binance_ws_market_url, self.binance_ws_public_url))
+
+    @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
 

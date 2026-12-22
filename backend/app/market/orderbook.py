@@ -46,6 +46,7 @@ class LocalOrderBook:
         self.last_sync_ms = 0
         self.depth_history: deque[tuple[int, float, float]] = deque(maxlen=120)  # (ms, bid0.5, ask0.5)
         self.needs_snapshot = True
+        self._await_first = False  # snapshot sonrası ilk olay henüz gelmedi
 
     # --- senkronizasyon ---
     def on_diff(self, ev: dict) -> bool:
@@ -53,6 +54,17 @@ class LocalOrderBook:
         self.last_event_ms = int(ev.get("E", time.time() * 1000))
         if not self.synced:
             self.buffer.append(ev)
+            return True
+        if self._await_first:
+            # Snapshot tampondaki olaylardan yeniydi: ilk olay U <= lastUpdateId <= u koşulunu sağlamalı (4. adım)
+            if ev["u"] < self.last_update_id:
+                return True  # snapshot'tan eski olay: at
+            if ev["U"] > self.last_update_id:
+                self._invalidate()
+                self.buffer.append(ev)
+                return False
+            self._await_first = False
+            self._apply(ev)
             return True
         if ev["pu"] != self.last_update_id:
             self._invalidate()
@@ -80,6 +92,7 @@ class LocalOrderBook:
                 self._invalidate()
                 return False
             self._apply(e)
+        self._await_first = first  # hiç olay uygulanmadıysa ilk olay 4. adım kuralıyla denetlenir
         self.synced = True
         self.needs_snapshot = False
         self.last_sync_ms = int(time.time() * 1000)
@@ -88,6 +101,7 @@ class LocalOrderBook:
     def _invalidate(self) -> None:
         self.synced = False
         self.needs_snapshot = True
+        self._await_first = False
         self.resyncs += 1
         self.bids.clear()
         self.asks.clear()

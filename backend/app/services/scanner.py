@@ -45,6 +45,9 @@ HIST_LIMITS = {"1m": 720, "3m": 400, "5m": 400, "15m": 400, "1h": 400}
 HORIZONS = (1, 3, 5, 10, 15, 30)
 
 
+MAX_DISCOVERY = 10  # evren dışı keşifle eklenebilecek en fazla sembol
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -134,7 +137,9 @@ class Scanner:
 
     @property
     def signal_mode(self) -> str:
-        return "DEMO" if self.mode == "DEMO" else "LIVE"
+        if self.mode == "DEMO":
+            return "DEMO"
+        return "TESTNET" if self.cfg.is_testnet else "LIVE"
 
     async def _supervisor(self) -> None:
         """Mod değişikliklerini, zamanlı oturumları ve yeniden başlatmaları yönetir."""
@@ -170,6 +175,8 @@ class Scanner:
         self.status = "STARTING"
         self.status_reason = None
         self.symbols.clear()
+        self.discovery.clear()
+        self._disc_hist.clear()
         self.engine = SignalEngine(self.strategies, self.settings.get("horizon_minutes", 10))
         self.tracked.clear()
         await self.paper.load_open(self.signal_mode)
@@ -246,7 +253,7 @@ class Scanner:
             self.ws_market.start()
             self.ws_public.start()
         await asyncio.gather(*(self._warm(s) for s in new))
-        self.status = "RUNNING"
+        self.status, self.status_reason = "RUNNING", None
         await self._event("INFO", "universe", f"Evren güncellendi: {len(chosen)} sembol (+{len(new)} / -{len(gone)})")
 
     def _apply_streams(self) -> None:
@@ -351,13 +358,19 @@ class Scanner:
                             await asyncio.sleep(0.5)
                     except BinanceUnavailable:
                         await asyncio.sleep(5)
+                    except Exception:
+                        log.exception("Defter anlık görüntüsü uygulanamadı: %s", sym)
+                        await asyncio.sleep(1)
             await asyncio.sleep(1)
 
     async def _oi_loop(self) -> None:
         """Açık pozisyon (OI): her sembol için ~2 dakikada bir (ağırlık 1)."""
         while True:
             syms = list(self.symbols)
-            per = max(0.2, 120 / max(1, len(syms)))
+            if not syms:  # evren henüz yüklenmedi: olay döngüsünü kilitlememek için bekle
+                await asyncio.sleep(5)
+                continue
+            per = max(0.2, 120 / len(syms))
             for sym in syms:
                 st = self.symbols.get(sym)
                 if st is None:
@@ -368,6 +381,8 @@ class Scanner:
                     st.oi_hist.append((int(r.get("time") or now_ms()), st.oi))
                 except BinanceUnavailable:
                     pass
+                except (KeyError, TypeError, ValueError):
+                    log.warning("OI yanıtı beklenmedik biçimde: %s", sym)
                 await asyncio.sleep(per)
 
     async def _health_loop(self) -> None:
@@ -440,9 +455,11 @@ class Scanner:
 
     async def _validate_discovery(self, sym: str) -> None:
         d = self.discovery[sym]
-        if len([x for x in self.discovery.values() if x.get("validated")]) >= 10:
+        # Eşzamanlı doğrulamalar sınırı aşmasın: doğrulanmış + doğrulanmakta olanlar birlikte sayılır
+        if len([x for x in self.discovery.values() if x.get("validated") or x.get("checking")]) >= MAX_DISCOVERY:
             d["status"] = "Keşif kapasitesi dolu"
             return
+        d["checking"] = True
         try:
             snap = await self.rest.depth(sym, 100)
             bids, asks = snap["bids"], snap["asks"]
@@ -460,6 +477,8 @@ class Scanner:
             d["status"] = "İzleniyor" if self.symbols[sym].warm else "Yetersiz geçmiş"
         except BinanceUnavailable as e:
             d["status"] = f"Doğrulanamadı: {e}"
+        finally:
+            d.pop("checking", None)
 
     # ------------------------------------------------------------------ demo
     async def _demo_loop(self) -> None:
@@ -752,8 +771,12 @@ class Scanner:
             title = "[DEMO] " + title
             body_html = "⚠️ DEMO — SENTETİK VERİ, GERÇEK PİYASA DEĞİL\n\n" + body_html
             body_text = "DEMO — SENTETİK VERİ\n\n" + body_text
+        elif self.signal_mode == "TESTNET":
+            title = "[TESTNET] " + title
+            body_html = "⚠️ BINANCE TEST AĞI — GERÇEK PİYASA FİYATI DEĞİL\n\n" + body_html
+            body_text = "BINANCE TEST AĞI — GERÇEK PİYASA DEĞİL\n\n" + body_text
         prefs = dict(self.settings["notifications"])
-        if self.signal_mode == "DEMO":
+        if self.signal_mode in ("DEMO", "TESTNET"):
             prefs["telegram"] = prefs.get("telegram") and self.settings.get("demo_telegram", False)
         await self.notifier.notify(uid=sig["uid"], kind="SIGNAL", signal_id=sid, title=title, body_html=body_html,
                                    body_text=body_text, prefs=prefs, url=f"/grafik/{sig['symbol']}?sinyal={sid}", t0=t0)
@@ -783,7 +806,7 @@ class Scanner:
                 for sym, st in list(self.symbols.items()):
                     if st.ticker and self.paper.open:
                         await self.paper.on_tick(sym, st.ticker.bid, st.ticker.ask, nowdt, self.settings, (st.funding_rate, st.next_funding_ms))
-                hub.broadcast({"type": "tick", "mode": self.mode, "status": self.status, "rows": self.market_rows(compact=True)})
+                hub.broadcast({"type": "tick", "mode": self.mode, "signal_mode": self.signal_mode, "status": self.status, "rows": self.market_rows(compact=True)})
             except asyncio.CancelledError:
                 raise
             except Exception:

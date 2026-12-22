@@ -10,11 +10,11 @@ export type Row = {
 export type Toast = { id: number; title: string; body: string; url?: string; kind?: string };
 
 type LiveState = {
-  connected: boolean; status: string; mode: string; rows: Row[]; lastTick: number | null;
+  connected: boolean; status: string; mode: string; signalMode: string; rows: Row[]; lastTick: number | null;
   toasts: Toast[]; dismiss: (id: number) => void; events: number;
 };
 const Ctx = createContext<LiveState>({
-  connected: false, status: "—", mode: "—", rows: [], lastTick: null, toasts: [], dismiss: () => {}, events: 0,
+  connected: false, status: "—", mode: "—", signalMode: "—", rows: [], lastTick: null, toasts: [], dismiss: () => {}, events: 0,
 });
 
 function beep() {
@@ -34,6 +34,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false);
   const [status, setStatus] = useState("—");
   const [mode, setMode] = useState("—");
+  const [signalMode, setSignalMode] = useState("—");
   const [rows, setRows] = useState<Row[]>([]);
   const [lastTick, setLastTick] = useState<number | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -58,9 +59,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
         if (m.type === "tick") {
-          setRows(m.rows); setStatus(m.status); setMode(m.mode); setLastTick(Date.now());
+          setRows(m.rows); setStatus(m.status); setMode(m.mode); if (m.signal_mode) setSignalMode(m.signal_mode); setLastTick(Date.now());
         } else if (m.type === "hello") {
-          setStatus(m.status); setMode(m.mode);
+          setStatus(m.status); setMode(m.mode); if (m.signal_mode) setSignalMode(m.signal_mode);
         } else if (m.type === "notification") {
           const t: Toast = { id: Date.now() + Math.random(), title: m.title, body: m.body, url: m.url, kind: m.kind };
           setToasts((x) => [t, ...x].slice(0, 4));
@@ -76,7 +77,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const dismiss = (id: number) => setToasts((x) => x.filter((t) => t.id !== id));
-  return <Ctx.Provider value={{ connected, status, mode, rows, lastTick, toasts, dismiss, events }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ connected, status, mode, signalMode, rows, lastTick, toasts, dismiss, events }}>{children}</Ctx.Provider>;
 }
 
 export const useLive = () => useContext(Ctx);

@@ -5,6 +5,7 @@
   python -m app.cli gen-vapid           # Web Push VAPID anahtarı üret
   python -m app.cli test-telegram       # Telegram test mesajı
   python -m app.cli migrate             # veritabanı şemasını güncelle
+  python -m app.cli has-admin           # yönetici var mı (çıkış kodu 0/1)
 """
 from __future__ import annotations
 
@@ -62,6 +63,17 @@ async def create_admin(username: str, reset: bool = False) -> None:
     print("Tamam: yönetici hesabı " + ("güncellendi." if reset else "oluşturuldu."))
 
 
+async def has_admin() -> None:
+    """Çıkış kodu 0: yönetici hesabı var, 1: yok (başlatma betikleri için)."""
+    from app.db.migrate import upgrade_head
+    from app.db.models import User
+    from app.db.session import sessionmaker
+    await upgrade_head()
+    async with sessionmaker()() as db:
+        n = (await db.execute(select(func.count()).select_from(User))).scalar_one()
+    sys.exit(0 if n else 1)
+
+
 def gen_vapid() -> None:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -102,6 +114,7 @@ def main() -> None:
     sub.add_parser("gen-vapid")
     sub.add_parser("test-telegram")
     sub.add_parser("migrate")
+    sub.add_parser("has-admin")
     args = p.parse_args()
     if args.cmd == "create-admin":
         asyncio.run(create_admin(args.username))
@@ -111,6 +124,8 @@ def main() -> None:
         gen_vapid()
     elif args.cmd == "test-telegram":
         asyncio.run(test_telegram())
+    elif args.cmd == "has-admin":
+        asyncio.run(has_admin())
     elif args.cmd == "migrate":
         from app.db.migrate import upgrade_head
         asyncio.run(upgrade_head())
