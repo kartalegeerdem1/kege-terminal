@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KEGE">
+<meta name="description" content="Kişisel kripto vadeli piyasa tarayıcısı ve teknik analiz aracı. Gerçek emir göndermez.">
+<meta name="robots" content="noindex">
+<title>KEGE Mobil</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="top">
+  <b class="brand">KEGE</b>
+  <span id="status" class="status" role="status" aria-live="polite"></span>
+</header>
+<div id="net" class="netbanner" hidden>BINANCE TEST AĞI — fiyatlar gerçek piyasa fiyatı değildir; yalnızca deneme içindir.</div>
+<nav aria-label="Bölümler">
+  <a href="#piyasa">Piyasa</a><a href="#sinyaller">Sinyaller</a><a href="#grafik">Grafik</a><a href="#portfoy">Portföy</a><a href="#ayarlar">Ayarlar</a><a href="#durum">Durum</a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<footer class="foot">Araştırma ve sanal işlem aracıdır; yatırım tavsiyesi değildir. Gerçek emir gönderilmez. Puan (0–100) teknik kalite ölçüsüdür, kâr olasılığı değildir.</footer>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

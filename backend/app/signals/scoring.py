@@ -118,10 +118,11 @@ def components(s: Setup, v: MarketView, net_rr: float | None) -> tuple[dict, lis
     max_spread = v.settings.get("max_spread_bps", 8.0)
     if v.bid and v.ask:
         spread_bps = (v.ask - v.bid) / ((v.ask + v.bid) / 2) * 1e4
-        x = _clip(1 - spread_bps / max_spread) * 0.5
+        x = _clip(1 - spread_bps / max_spread) * 0.5 if max_spread > 0 else 0.0
         if v.book and v.book.get("available") and v.book["bid_depth"].get("0.5") is not None:
             depth = min(v.book["bid_depth"]["0.5"], v.book["ask_depth"]["0.5"])
-            x += _clip(depth / (5 * v.settings.get("min_depth_usdt", 25_000))) * 0.5
+            need = v.settings.get("min_depth_usdt", 25_000)
+            x += (_clip(depth / (5 * need)) if need > 0 else 1.0) * 0.5  # eşik 0: derinlik şartı yok
         else:
             x = x * 2 * 0.7  # derinlik ölçülemedi: yalnız spread, ihtiyatlı
         comp["liquidity"] = _clip(x)

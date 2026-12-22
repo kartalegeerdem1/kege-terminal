@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from app.analysis.frame import build_frame
 from app.backtest.metrics import by_group, equity_curve, hour_tr, summarize
-from app.db.settings_store import DEFAULT_SETTINGS
+from app.defaults import DEFAULT_SETTINGS
 from app.market.candles import aggregate_series
 from app.market.types import Candle
 from app.signals.base import MarketView

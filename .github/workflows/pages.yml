@@ -1,0 +1,46 @@
+# KEGE Mobil'i (tarayıcı sürümü) GitHub Pages'e yayınlar. Sunucu sürümü bundan etkilenmez.
+# Gizli anahtar kullanılmaz; site yalnızca Binance'in herkese açık verisini tarayıcıdan okur.
+name: KEGE Mobil yayını
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python motor testleri
+        run: |
+          cd backend
+          pip install -q -r requirements.txt -r requirements-dev.txt
+          python -m pytest -q tests/test_browser_engine.py
+      - name: Grafik kütüphanesi
+        run: cd frontend && npm ci --no-audit --no-fund
+      - name: Siteyi derle
+        run: bash web/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -30,9 +30,28 @@ Bu koşuda bulunup düzeltilen hatalar (her biri için test eklendi):
 
 Test ağına özgü: `openInterestHist` uç noktası test ağında yok (301); bu yalnızca OI geçmişini etkiler.
 
+## KEGE Mobil (tarayıcı sürümü, `web/`)
+Sunucusuz sürüm: Binance herkese açık REST/WS doğrudan tarayıcıdan; analiz sunucuyla aynı Python modülleri
+(Pyodide 0.27.7, Web Worker içinde). Veritabanı yerine cihaz depolaması. Ayar varsayılanları `app/defaults.py`
+modülüne taşındı (veritabanı bağımsız); motor katmanı `app/browser/engine.py`.
+
+Doğrulama (gerçek Chromium, Binance test ağı, iPad yatay/dikey + iPhone profilleri):
+- Açılış → canlı: ~18 sn (Python ortamı + 30 sembol × 5 zaman dilimi geçmişi).
+- Analiz süresi sembol başına p50 ~50 ms, p95 ~90 ms (Node'da Pyodide: p50 45 ms).
+- 6 dk kesintisiz çalışma: konsol hatası yok; kurulum → geçersiz/süresi doldu/reddedildi akışları gerekçeli.
+- Eşikler yalnızca test tarayıcısında 0'a çekilerek teyit → ön kontrol → bildirim → sanal pozisyon açma/kapama
+  (hedef, geçersizlik) yolu çalıştırıldı.
+- Ayar kaydı ve sayfa yeniden açıldığında kalıcılık.
+
+Bu çalışmada bulunup düzeltilen hatalar:
+1. `min_depth_usdt = 0` (sunucu API'si de izin veriyor) puanlamada sıfıra bölme hatası veriyordu; `max_spread_bps` için de korundu. Test eklendi.
+2. Tarayıcı sürümünde 500 ms giriş gecikmesi sırasında aynı sembolde ikinci sanal pozisyon açılabiliyordu.
+
 ## Doğrulanamayan
 - **Gerçek** Binance verisiyle çalışma: kod yolu test ağıyla aynıdır, ancak gerçek fiyatlarla bu ortamdan denenemedi.
 - Gerçek Telegram / Web Push gönderimi: kullanıcının kimlik bilgileri gerekir.
+- KEGE Mobil'in gerçek Binance (fapi.binance.com) ile ve gerçek iPad Safari'de çalışması: bu ortamdan ana ağ
+  HTTP 451 döndürüyor; yalnızca test ağı ve Chromium'un iPad/iPhone öykünmesi denendi.
 
 ## Kalan işler
 - GitHub deposuna gönderilmeli (henüz uzak depo yok).

@@ -25,6 +25,8 @@ Birincil ufuk **10 dakikadır**.
 
 ## Hızlı başlangıç
 
+**Bilgisayar yoksa (iPad / iPhone):** [KEGE Mobil](web/README.md) — aynı analiz motoru tarayıcıda çalışır; sunucu gerekmez.
+
 Docker Desktop kurulu bir bilgisayarda: **Windows** `baslat.bat`, **macOS/Linux** `./baslat.sh`.
 İlk çalıştırmada yönetici hesabı oluşturulur; arayüz **http://localhost:8000** adresinde açılır.
 7/24 çalıştırma ve iPhone bildirimleri için kendi sunucunuz: [SUNUCU_KURULUM.md](SUNUCU_KURULUM.md).
