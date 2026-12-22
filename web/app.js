@@ -29,7 +29,7 @@
   };
   const REGIME_TR = { STRONG_BULLISH: "Güçlü yükseliş", BULLISH: "Yükseliş", NEUTRAL: "Nötr", BEARISH: "Düşüş", STRONG_BEARISH: "Güçlü düşüş" };
   const FLAG_TR = { HIGH_VOLATILITY: "Yüksek volatilite", LOW_LIQUIDITY: "Düşük likidite", UNSTABLE: "Kararsız" };
-  const DIR_TR = { UP: "Yükseliş", DOWN: "Düşüş", NEUTRAL: "Yatay", UNKNOWN: "Belirsiz" };
+  const DIR_TR = { STRONG_UP: "Güçlü yükseliş", UP: "Yükseliş", FLAT: "Yatay", NEUTRAL: "Yatay", DOWN: "Düşüş", STRONG_DOWN: "Güçlü düşüş", UNKNOWN: "Belirsiz" };
   const EXIT_TR = { INVALIDATION: "Geçersizlik", TARGET: "Hedef", TIME_EXIT: "Süre doldu", MANUAL: "Elle" };
 
   // ------------------------------------------------------------------ yardımcılar
